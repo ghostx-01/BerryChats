@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BerryChats - Ghost X AI</title>
+<style>
+body {margin:0; padding:0; font-family: Arial, sans-serif; background:#000; color:#0ff;}
+.container {width:100%; max-width:500px; margin:50px auto; border-radius:10px; display:flex; flex-direction:column; height:600px; overflow:hidden; box-shadow:0 0 15px #0ff;}
+.header {background:#0f0; color:#000; padding:15px; font-size:20px; font-weight:bold; text-align:center; text-shadow:0 0 5px #0f0;}
+.chat-box {flex:1; padding:15px; background:#111; overflow-y:auto; display:flex; flex-direction:column;}
+.message {max-width:70%; margin-bottom:10px; padding:10px 15px; border-radius:20px; word-wrap:break-word; font-size:14px; box-shadow:0 0 5px #0ff;}
+.message.user {align-self:flex-end; background:#0ff; color:#000;}
+.message.bot {align-self:flex-start; background:#111; color:#0ff; border:1px solid #0ff;}
+.input-area {display:flex; padding:10px; background:#222; border-top:1px solid #0ff;}
+.input-area input {flex:1; padding:10px; border-radius:20px; border:1px solid #0ff; outline:none; background:#000; color:#0ff;}
+.input-area button {margin-left:10px; padding:10px 20px; border-radius:20px; border:none; background:#0ff; color:#000; font-weight:bold; cursor:pointer; transition:0.3s;}
+.input-area button:hover {background:#f00; color:#fff;}
+</style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">BerryChats - Ghost X AI</div>
+    <div class="chat-box" id="chatBox"></div>
+    <div class="input-area">
+        <input type="text" id="chatInput" placeholder="Type a message...">
+        <button onclick="sendMessage()">Send</button>
+    </div>
+</div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script>
+const socket = io();
+const chatBox = document.getElementById("chatBox");
+const chatInput = document.getElementById("chatInput");
+
+// Send user message
+function sendMessage(){
+    const msg = chatInput.value.trim();
+    if(msg==="") return;
+
+    // Display user message
+    appendMessage("user", msg);
+
+    // Clear input
+    chatInput.value = "";
+
+    // Emit to server (optional if multiple users)
+    socket.emit("chat message", msg);
+
+    // Ghost X AI reply after 500ms
+    setTimeout(()=> {
+        const reply = ghostXAI(msg);
+        appendMessage("bot", reply);
+    }, 500);
+}
+
+// Display message
+function appendMessage(type, msg){
+    const div = document.createElement("div");
+    div.classList.add("message", type);
+    div.textContent = msg;
+    chatBox.appendChild(div);
+    chatBox.scrollTop = chatBox.scrollHeight;
+}
+
+// Ghost X AI simple logic
+function ghostXAI(msg){
+    msg = msg.toLowerCase();
+    if(msg.includes("hello")) return "Hello human, I am Ghost X AI 🤖.";
+    if(msg.includes("hack")) return "Hacking requires knowledge, patience, and ethics.";
+    if(msg.includes("password")) return "I can help you generate strong passwords using my tools.";
+    if(msg.includes("ip")) return "IP Lookup can be done using the IP Lookup tool.";
+    if(msg.includes("encrypt")) return "Use my Encryption tool to secure your messages.";
+    if(msg.includes("help")) return "Ask me anything about IT, tools, or Ghost X.";
+    return "I am processing your request...";
+}
+
+// Optional: send on Enter key
+chatInput.addEventListener("keypress", function(e){
+    if(e.key==="Enter") sendMessage();
+});
+
+// Optional: handle messages from server (if multi-user chat)
+socket.on("chat message", data=>{
+    // Here you can display messages from other users
+    // appendMessage("bot", data.msg);
+});
+</script>
+
+</body>
+</html>
